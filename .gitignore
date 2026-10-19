@@ -1,0 +1,44 @@
+# ---------- Data: never committed ----------
+# Raw data lives at EDI with its own DOI; see data/raw/README.md
+data/raw/*
+!data/raw/README.md
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Backstop: these formats are never committed from anywhere
+*.nc
+*.nc4
+*.h5
+*.hdf5
+*.parquet
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.zip
+*.tar.gz
+
+# ---------- macOS ----------
+.DS_Store
+.AppleDouble
+.Spotlight-V100
+.Trashes
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+
+# ---------- Secrets ----------
+.env
+*.pem
+credentials.*
+secrets.*
+
+# ---------- Editors ----------
+.vscode/
+.idea/
