@@ -1,4 +1,4 @@
-# Open questions (as of 2026-10-19)
+# Open questions (as of 2026-10-24)
 
 Resolve by evidence, not assumption. Move each to the decision log once settled.
 
@@ -18,3 +18,16 @@ Resolve by evidence, not assumption. Move each to the decision log once settled.
 ## Blocking Stage 4 (weighting)
 - Q-010 Is target-specific weighting (a separate fit per forecast-receiving site) computationally feasible at full scale? Must be answered by measured runtime in a pilot, not estimated.
 - Q-011 How do we detect weights concentrating on too few sites, and what do we do when they do?
+
+### OPEN — stratum-specific configuration (must be settled before the frozen test)
+Is the final system allowed to apply geographic weighting on the mainland and
+not at the islands? Selecting this on development data is legitimate, but only
+if declared in advance of touching 2014-2019. Related: the pooled bandwidth
+optimum is 300 km while the mainland optimum is 125 km, so the bandwidth and
+the stratification decision cannot be made independently.
+
+### OPEN — design documents not yet in the repository
+docs/data_sources.md (Stage 1a source audit) was drafted but never written to
+disk. docs/weighting_design.md and docs/metrics_protocol.md may be in the same
+state. Each exists as drafted content outside the repository and must be saved
+in before submission; the provenance trail is incomplete without them.
