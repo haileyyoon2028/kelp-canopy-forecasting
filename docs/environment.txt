@@ -1,4 +1,4 @@
-Environment report generated: 2026-10-18T00:09:43
+Environment report generated: 2026-10-22T18:29:31
 Python: 3.12.15
 Interpreter: /opt/anaconda3/envs/kelp/bin/python
 Platform: macOS-26.6.2-arm64-arm-64bit
@@ -12,7 +12,7 @@ Packages:
   matplotlib       3.11.2
   statsmodels      0.15.0
   xarray           2026.9.0
-  netCDF4          NOT INSTALLED
+  netCDF4          1.7.4
   h5netcdf         NOT INSTALLED
   lightgbm         NOT INSTALLED
   xgboost          NOT INSTALLED

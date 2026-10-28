@@ -12,4 +12,5 @@ dependencies:
   - requests
   - python=3.12
   - xarray
+  - netcdf4
 prefix: /opt/anaconda3/envs/kelp

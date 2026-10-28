@@ -1,4 +1,4 @@
-# Open questions (as of 2026-10-24)
+# Open questions (as of 2026-10-28)
 
 Resolve by evidence, not assumption. Move each to the decision log once settled.
 

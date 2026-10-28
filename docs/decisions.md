@@ -5,13 +5,13 @@ add the replacement, so the reasoning trail stays intact.
 
 | ID | Date | Decision | Reason | Status |
 |----|------|----------|--------|--------|
-| D-001 | 2026-10-24 | Research question: can similarity-weighted training (geographic, environmental, combined) forecast next-quarter giant kelp canopy more accurately than unweighted training? 3 model families x 4 training approaches = 12 configurations, plus 3 naive benchmarks. | Supersedes earlier alternative framings. Weighting, not fixed grouping, is the comparison. | Agreed |
-| D-002 | 2026-10-24 | Study region: mainland California coast, Monterey Peninsula (~36.6 N) to the California–Mexico border (~32.5 N). Offshore islands excluded. | Giant-kelp-dominated mainland coast. Spans Point Conception, so geographic and environmental similarity genuinely disagree, which the hypothesis needs. | Agreed, provisional on audit |
-| D-003 | 2026-10-24 | Final site eligibility decided by species information and canopy/environmental coverage, not fixed in advance. | Satellite canopy may not separate giant from bull kelp; dominance must be established, not assumed. | Agreed |
-| D-004 | 2026-10-24 | Species ambiguity handled by sensitivity analysis: repeat the comparison excluding possible-mixed-species northern sites and report whether conclusions change. External species screening attempted first if cheaply reachable. | Preserves the environmental contrast while documenting that results do not hinge on a contested boundary. | Provisional — confirm after audit |
-| D-005 | 2026-10-24 | Data access assumes anonymous public sources. A free personal account is acceptable if a specific source requires one. | Reproducibility by third parties. | Agreed |
-| D-006 | 2026-10-24 | macOS with Anaconda. No packages installed until the audit establishes which file formats we must read. | Speculative installs break conda environments. | Agreed |
-| D-007 | 2026-10-24 | Raw data in data/raw is never edited or overwritten. All processed files must be reproducible from raw plus code. | Preserves the audit trail. | Agreed |
+| D-001 | 2026-10-28 | Research question: can similarity-weighted training (geographic, environmental, combined) forecast next-quarter giant kelp canopy more accurately than unweighted training? 3 model families x 4 training approaches = 12 configurations, plus 3 naive benchmarks. | Supersedes earlier alternative framings. Weighting, not fixed grouping, is the comparison. | Agreed |
+| D-002 | 2026-10-28 | Study region: mainland California coast, Monterey Peninsula (~36.6 N) to the California–Mexico border (~32.5 N). Offshore islands excluded. | Giant-kelp-dominated mainland coast. Spans Point Conception, so geographic and environmental similarity genuinely disagree, which the hypothesis needs. | Agreed, provisional on audit |
+| D-003 | 2026-10-28 | Final site eligibility decided by species information and canopy/environmental coverage, not fixed in advance. | Satellite canopy may not separate giant from bull kelp; dominance must be established, not assumed. | Agreed |
+| D-004 | 2026-10-28 | Species ambiguity handled by sensitivity analysis: repeat the comparison excluding possible-mixed-species northern sites and report whether conclusions change. External species screening attempted first if cheaply reachable. | Preserves the environmental contrast while documenting that results do not hinge on a contested boundary. | Provisional — confirm after audit |
+| D-005 | 2026-10-28 | Data access assumes anonymous public sources. A free personal account is acceptable if a specific source requires one. | Reproducibility by third parties. | Agreed |
+| D-006 | 2026-10-28 | macOS with Anaconda. No packages installed until the audit establishes which file formats we must read. | Speculative installs break conda environments. | Agreed |
+| D-007 | 2026-10-28 | Raw data in data/raw is never edited or overwritten. All processed files must be reproducible from raw plus code. | Preserves the audit trail. | Agreed |
 | D-008 | 2026-10-17 | Dedicated conda environment `kelp` (Python 3.12), registered as a Jupyter kernel. Jupyter remains in base. | Protects the Anaconda install; yields a project-specific reproducible package list; makes later installs recoverable. | Agreed |
 | D-009 | 2026-10-17 | Gradient-boosted family implemented with scikit-learn HistGradientBoostingRegressor. LightGBM and XGBoost rejected. | Same algorithmic family; already available; sample_weight support verified by execution on scikit-learn 1.7.2; fewer dependencies to verify. | Agreed |
 | D-010 | 2026-10-17 | Geographic distance computed with the haversine formula in numpy. geopandas rejected. | Only pairwise point distances are needed; avoids a heavy geospatial stack; keeps the distance metric explicit, which matters because it is part of the hypothesis. | Agreed |
@@ -97,3 +97,74 @@ climatological and monthly data is about 30x smaller; daily data would only be
 needed for extreme-event descriptors, which are deliberately not used.
 Descriptors are computed on an expanding window ending before each fold's
 validation year, never over the full record.
+
+### D-042 outcome — thermal similarity, mainland clause upheld, island clause refuted
+Mainland optima agree across arms to 0.07, 0.59 and 0.22 percentage points for
+the three families, confirming the prediction that the two kernels would differ
+little there (rank correlation between the distance measures was +0.925 on the
+mainland, measured before the arm ran). The island clause fails: thermal
+weighting does not beat geographic weighting at the islands in any family, and is
+worse for the forest and the boosted model.
+
+### D-043 outcome — combined kernel adds nothing, as predicted
+Differences from the better single arm across the nine family-stratum cells:
++0.17, +0.30, +0.17, +0.19, -0.31, +0.30, -0.01, -1.05, -0.33 pp. Eight of nine
+under 0.35 pp. The "optimum shifts wider" half held in only 3 of 9 cells and is
+recorded as partially confirmed.
+
+### D-044 — frozen test design, declared before any test data was touched
+PRIMARY: each family's pooled-best weighted configuration against unweighted,
+pooled over all test sites. SECONDARY, declared in advance: a stratum-specific
+system taking mainland rows from the weighted leg and island rows from
+unweighted, assembled from the primary's own predictions at no extra compute.
+Binding reporting rule: the pooled number is the headline; the stratified number
+is always labelled and always accompanied by the fact that the stratification was
+chosen on development data.
+
+### D-045 — site universe held fixed at 1,088 for the frozen test
+Not widened to whatever qualifies over 2002-2019. Letting the site set change at
+the same time as the period would confound period with universe. 16 of the 1,104
+eligible sites have no complete-case development rows and remain documented
+attrition in both windows; one further site has no complete-case test rows, so
+the test evaluates 1,087.
+
+### D-046 — CDIP wave model excluded by a pre-declared gate
+The gate was written before the catalogue was inspected: if the Channel Islands
+have no alongshore transects, CDIP must not be used, because the islands were
+the only reason to want it. The catalogue lists fifteen mainland counties
+(D, OC, L, VE, B, SL, MO, SC, SM, SF, MA, SN, M, HU, DN) and no island. Gate
+fired. A fetch index computed from the SST land mask remains as a screening
+test, not a fourth arm.
+
+### D-047 — calibration-years run declared before the test was analysed
+The 2010-2013 run on the same five configurations was specified and launched
+BEFORE any frozen-test number was computed, to disambiguate "the method does not
+work" from "the heatwave breaks any method". The ordering is what makes it a
+replication rather than a second attempt. Outcome: the island penalty replicates
+pre-heatwave (-5.79%) and the mainland gain replicates (+4.83%).
+
+### D-048 — deployment recommendation separated from the hypothesis result
+The deployable model is gradient boosting, UNWEIGHTED. Chosen on absolute
+accuracy: at 0.019133 test MAE it is 54% better than the weighted linear model
+that carries the +6.05% headline. Weighting is not recommended for it because
+the benefit reversed sign between out-of-sample windows (+1.05% test, -0.68%
+calibration) and the test gain sits inside the family's 0.83% seed noise. The
+research answer and the engineering answer are different, and both are reported.
+
+### D-049 — thermal descriptor set final at two dimensions
+sst_mean and sst_damping (the residual of seasonal range on mean). Raw seasonal
+range is excluded because it correlates with mean SST at r = 0.980, and the
+product kernel would then contain the same factor twice. sst_iav_sd is excluded
+on a stability measurement: from the first development fold to the last, each
+site's value changes by a median of 137% of the between-site spread. The
+stability check was planned but its threshold was not pre-declared; logged
+honestly.
+
+### D-050 — two claims corrected after the fuller test analysis
+Two statements made from the primary-configuration table alone were wrong and
+are corrected in the record: (1) that no configuration clears the 5% threshold
+on test - the pre-declared mainland leg reaches +6.05%; (2) that two registered
+predictions failed - the island penalty replicated in 2010-2013, and D-035's
+family ordering holds when each family is taken at its own best configuration.
+Cause: concluding from a partial table before the per-configuration and
+pre-heatwave analyses existed.

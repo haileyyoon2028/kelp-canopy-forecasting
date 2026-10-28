@@ -1,0 +1,7 @@
+family,role,stratum,arm,config,dev_pct,dev_t
+enet,primary (pooled),all,combined,cmb300,2.1648767707882683,-9.270666555265256
+enet,secondary (mainland leg),mainland,combined,cmb125,5.642969080785184,-10.249830029510465
+rf,primary (pooled),all,combined,cmb300,1.0573626737688169,-5.469906819634427
+rf,secondary (mainland leg),mainland,combined,cmb300,1.4638425440957257,-6.215097090444368
+hgb,primary (pooled),all,geographic,bw300,0.4042943205929635,-1.6189964010697822
+hgb,secondary (mainland leg),mainland,geographic,bw125,0.7716385724598835,-1.6392321229512636
