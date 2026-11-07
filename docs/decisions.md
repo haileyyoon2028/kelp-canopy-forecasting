@@ -5,13 +5,13 @@ add the replacement, so the reasoning trail stays intact.
 
 | ID | Date | Decision | Reason | Status |
 |----|------|----------|--------|--------|
-| D-001 | 2026-10-28 | Research question: can similarity-weighted training (geographic, environmental, combined) forecast next-quarter giant kelp canopy more accurately than unweighted training? 3 model families x 4 training approaches = 12 configurations, plus 3 naive benchmarks. | Supersedes earlier alternative framings. Weighting, not fixed grouping, is the comparison. | Agreed |
-| D-002 | 2026-10-28 | Study region: mainland California coast, Monterey Peninsula (~36.6 N) to the California–Mexico border (~32.5 N). Offshore islands excluded. | Giant-kelp-dominated mainland coast. Spans Point Conception, so geographic and environmental similarity genuinely disagree, which the hypothesis needs. | Agreed, provisional on audit |
-| D-003 | 2026-10-28 | Final site eligibility decided by species information and canopy/environmental coverage, not fixed in advance. | Satellite canopy may not separate giant from bull kelp; dominance must be established, not assumed. | Agreed |
-| D-004 | 2026-10-28 | Species ambiguity handled by sensitivity analysis: repeat the comparison excluding possible-mixed-species northern sites and report whether conclusions change. External species screening attempted first if cheaply reachable. | Preserves the environmental contrast while documenting that results do not hinge on a contested boundary. | Provisional — confirm after audit |
-| D-005 | 2026-10-28 | Data access assumes anonymous public sources. A free personal account is acceptable if a specific source requires one. | Reproducibility by third parties. | Agreed |
-| D-006 | 2026-10-28 | macOS with Anaconda. No packages installed until the audit establishes which file formats we must read. | Speculative installs break conda environments. | Agreed |
-| D-007 | 2026-10-28 | Raw data in data/raw is never edited or overwritten. All processed files must be reproducible from raw plus code. | Preserves the audit trail. | Agreed |
+| D-001 | 2026-11-06 | Research question: can similarity-weighted training (geographic, environmental, combined) forecast next-quarter giant kelp canopy more accurately than unweighted training? 3 model families x 4 training approaches = 12 configurations, plus 3 naive benchmarks. | Supersedes earlier alternative framings. Weighting, not fixed grouping, is the comparison. | Agreed |
+| D-002 | 2026-11-06 | Study region: mainland California coast, Monterey Peninsula (~36.6 N) to the California–Mexico border (~32.5 N). Offshore islands excluded. | Giant-kelp-dominated mainland coast. Spans Point Conception, so geographic and environmental similarity genuinely disagree, which the hypothesis needs. | Agreed, provisional on audit |
+| D-003 | 2026-11-06 | Final site eligibility decided by species information and canopy/environmental coverage, not fixed in advance. | Satellite canopy may not separate giant from bull kelp; dominance must be established, not assumed. | Agreed |
+| D-004 | 2026-11-06 | Species ambiguity handled by sensitivity analysis: repeat the comparison excluding possible-mixed-species northern sites and report whether conclusions change. External species screening attempted first if cheaply reachable. | Preserves the environmental contrast while documenting that results do not hinge on a contested boundary. | Provisional — confirm after audit |
+| D-005 | 2026-11-06 | Data access assumes anonymous public sources. A free personal account is acceptable if a specific source requires one. | Reproducibility by third parties. | Agreed |
+| D-006 | 2026-11-06 | macOS with Anaconda. No packages installed until the audit establishes which file formats we must read. | Speculative installs break conda environments. | Agreed |
+| D-007 | 2026-11-06 | Raw data in data/raw is never edited or overwritten. All processed files must be reproducible from raw plus code. | Preserves the audit trail. | Agreed |
 | D-008 | 2026-10-17 | Dedicated conda environment `kelp` (Python 3.12), registered as a Jupyter kernel. Jupyter remains in base. | Protects the Anaconda install; yields a project-specific reproducible package list; makes later installs recoverable. | Agreed |
 | D-009 | 2026-10-17 | Gradient-boosted family implemented with scikit-learn HistGradientBoostingRegressor. LightGBM and XGBoost rejected. | Same algorithmic family; already available; sample_weight support verified by execution on scikit-learn 1.7.2; fewer dependencies to verify. | Agreed |
 | D-010 | 2026-10-17 | Geographic distance computed with the haversine formula in numpy. geopandas rejected. | Only pairwise point distances are needed; avoids a heavy geospatial stack; keeps the distance metric explicit, which matters because it is part of the hypothesis. | Agreed |
@@ -168,3 +168,34 @@ predictions failed - the island penalty replicated in 2010-2013, and D-035's
 family ordering holds when each family is taken at its own best configuration.
 Cause: concluding from a partial table before the per-configuration and
 pre-heatwave analyses existed.
+
+D-051. Validation folds for the revision-35 development window are 2008–2013 (six), not the four years 2010–2013 declared when the windows were set. Reason: Landsat 5 ceased imaging in November 2011 and Landsat 8 launched in February 2013, leaving calendar 2012 covered by Landsat 7 alone with its scan-line corrector failed; 2012 is 69.9% observed and 46.7% complete-case, and 2013 inherits the gap through its lag features to the same 46.7%. Under four folds, 37.4% of the evidence selecting every bandwidth would come from those two years, whose surviving rows favour better-observed sites. Six folds reduce that share to 23.5% and raise validation rows from 11,958 to 19,021, at an estimated 109 h of background compute against 81 h. The change is confined to the development window and so leaks nothing from calibration or test. Declared 28 Oct 2026, before any arm was run.
+
+D-052. Site-to-SST-cell linking uses a planar metric with ky = 110.574 km per degree latitude and kx = 111.320·cos(34.5°) km per degree longitude, recovered from the revision-16 link file by least squares (implied reference latitude 34.5011°, residual max 0.21 m). The remaining sub-metre discrepancy is consistent with the original having used the NetCDF's float32 coordinates rather than float64; it is not pursued further. The rebuild adopts this metric for both grids so the geometry is identical to revision 16. One site (S1097, displacement 0.777 km) is matched to a different cell under haversine, with monthly differences up to 0.03 °C — immaterial to descriptors that are multi-year means.
+
+D-054. The geographic bandwidth grid stays closed at 20/50/125/300 km on revision 35. ElasticNet has an interior maximum (50–125 km plateau, with both 20 km and 300 km clearly worse), locating the kernel's optimum near 125 km. Both tree families instead improve monotonically toward the widest bandwidth, so their edge "winner" is the configuration closest to unweighted rather than an optimum, and the quantity an extension would refine (+0.76% for random forest) is smaller than the 0.83% seed noise measured for the boosted family. Same outcome as D-036, on stronger evidence.
+
+D-055. Compute jobs are run strictly one at a time, plugged in, lid open, launched with caffeinate -dimsu. Measured: the thermal ElasticNet leg run alongside the geographic tree job took 42.7 s per target fit against 0.03–0.58 s on an idle machine, while the tree job showed no slowdown at all.
+
+D-057. Random forest's secondary (mainland) configuration is set to cmb300, the same as its primary, rather than env100. On development the two differ on the mainland by 0.10 percentage points (+1.50 against +1.40) — inside the noise of this study. Carrying both would add roughly 28 h to the test and 18 h to calibration for a distinction we could not defend. Evaluated configurations are therefore: ElasticNet env100 and cmb125; random forest cmb300; HistGBM bw300; plus unweighted for every family. Declared 3 Nov 2026, before any 2014–2019 or 2020–2026 result exists.
+
+D-058. No wave-exposure arm. The pre-declared screen required the fetch index to vary within an island and to track island forecast error; neither holds. Within-island variation is zero at three islands (sd exactly 0.00) because the MUR land mask does not resolve the Channel Islands — 529 of 529 island sites have no land cell within 5.5 km against 0 of 669 mainland sites. The apparent island fetch~MAE correlation of +0.149 is a canopy-amount confound: fetch~mean_y is +0.139 on the same sites and fetch~rel_mae is −0.013 (p = 0.78). Combined with D-046, which excluded CDIP because its catalogue has no island transects, wave exposure is reported as a documented limitation with measurements behind it rather than as untested speculation. Declared 6 Nov 2026.
+
+## D-053 — Thermal descriptor definition (30 Oct 2026)
+For validation year Y, use complete calendar years **2003 through Y-1**; the partial 2002
+(June onward) is excluded. `sst_mean` is the mean of every monthly value in that window;
+`seas_range` is max minus min of the twelve-month climatology; `sst_damping` is the
+residual of `seas_range` regressed on `sst_mean` across sites by ordinary least squares.
+Recovered by reproducing the stored revision-16 descriptor file exactly (15,456 rows,
+max difference 3.55e-15 and 9.97e-17). The diagnostic that identified it: the signed gap
+from the all-months variant is largest at valid_year 2006 (-0.063 degC) and decays
+monotonically to zero by 2018, exactly as excluding seven summer-weighted months predicts.
+
+
+## D-056 — Environment discipline for background runs (31 Oct 2026)
+All background jobs are launched from a shell with `kelp` active and from the project
+root. The thermal arm's first two blocks were produced under Anaconda base (different
+scikit-learn and pandas) and were quarantined to data/interim/r35/quarantine_base_env/
+rather than reused. The geographic arm was verified unaffected: rebuilding
+pred__enet__bw125__2008.csv under `kelp` reproduced the stored file with a maximum
+difference of exactly 0.

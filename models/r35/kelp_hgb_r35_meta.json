@@ -1,0 +1,20 @@
+{
+  "created": "2026-11-07T22:43:19",
+  "dataset": "knb-lter-sbc.74 revision 35 (LandsatKelpBiomass_2026_Q3)",
+  "target": "canopy fraction = canopy area / (habitat pixels x 900 m2)",
+  "horizon": "one quarter ahead",
+  "training_rows": 92259,
+  "training_sites": 1198,
+  "training_span": "2002-2026",
+  "family": "HistGradientBoostingRegressor, loss=absolute_error, learning_rate=0.05, max_leaf_nodes=31, early_stopping=True, random_state=0, explicit unit sample_weight",
+  "weighting": "none (D-048 / D-057: weighting is the scientific finding, not the shipped product)",
+  "interval_note": "90% split-conformal half-widths estimated from the 2014-2019 calibration residuals of a model trained on 2002-2013 and the 1,147-site frame. This deployment model is trained on more data, so intervals are expected to be mildly conservative.",
+  "measured_coverage_on_sealed_test": 0.913,
+  "test_MAE": 0.015015,
+  "benchmark_MAE": 0.033543,
+  "versions": {
+    "sklearn": "1.7.2",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  }
+}
