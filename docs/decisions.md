@@ -199,3 +199,49 @@ scikit-learn and pandas) and were quarantined to data/interim/r35/quarantine_bas
 rather than reused. The geographic arm was verified unaffected: rebuilding
 pred__enet__bw125__2008.csv under `kelp` reproduced the stored file with a maximum
 difference of exactly 0.
+
+## D-059 — D-004's species sensitivity analysis, discharged (7 Nov 2026)
+The Landsat classifier has a single kelp class and does not separate *Macrocystis*
+(giant kelp) from *Nereocystis* (bull kelp). The justification for the region is the
+data producers' own boundary: the EDI biomass layer runs from near Ano Nuevo (~37.1 N)
+south, "representing the range where giant kelp is the dominant canopy forming species",
+and the whole study region lies south of it. This is regional dominance, not per-pixel
+identification.
+
+D-004 required repeating the comparison with northern sites excluded. Re-scoring the
+sealed test (ElasticNet cmb125, mainland):
+
+| cut | mainland sites | effect |
+|-----|----------------|--------|
+| <= 36.8 (all) | 655 | +7.15% (reproduces exactly; filter check) |
+| <= 36.3       | 577 | +5.91% |
+| <= 36.0       | 512 | +5.75% |
+| <= 35.5       | 403 | +2.99% |
+
+Bull kelp's plausible contribution is at the Monterey end (36.3-36.8 N). Removing that
+band leaves +5.91%, above the pre-declared 5% threshold. **Species ambiguity does not
+undermine the result.** Standing phrasing for the write-up: "kelp canopy, which in this
+region is dominated by giant kelp; the satellite does not distinguish species."
+
+
+## D-060 - Post-hoc latitude bands: bootstrapped, reported, never headline
+
+The four non-cumulative mainland latitude bands were chosen AFTER the sealed test was
+opened and were not in the registered plan. They were bootstrapped with the identical
+ratio estimator, seed (20261106) and B (4,000) as the headline result, mainland only,
+and the four bands were asserted to partition all 655 mainland sites.
+
+Outcome. The ElasticNet weak band at 34.0-35.0 N does NOT replicate across families:
+random forest's flat band is 35.0-36.0 N and HistGBM is flat in three bands of four.
+Three families with three different weak spots is noise, so the earlier speculation
+that a 125 km neighbourhood pulls Santa Barbara Channel sites toward the islands is
+recorded as NOT SUPPORTED, not as a finding.
+
+What holds: 36.0-36.8 N is positive for all three families under both resampling
+schemes (enet +11.48 [+8.37,+14.56] site / [+7.10,+15.74] quarter; rf +5.11
+[+3.78,+6.65] / [+3.45,+7.10]; hgb +4.38 [+2.35,+6.40] / [+2.39,+6.59]) and is the
+only band for which that is true.
+
+Binding: the figure's caption opens with the word EXPLORATORY, and this result may not
+be used as a headline claim. Adding intervals to a post-hoc analysis does not make it
+pre-registered. Table: outputs/tables/r35/latitude_band_bootstrap_r35.csv.

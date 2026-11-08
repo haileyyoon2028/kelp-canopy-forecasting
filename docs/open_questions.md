@@ -31,3 +31,27 @@ docs/data_sources.md (Stage 1a source audit) was drafted but never written to
 disk. docs/weighting_design.md and docs/metrics_protocol.md may be in the same
 state. Each exists as drafted content outside the repository and must be saved
 in before submission; the provenance trail is incomplete without them.
+
+## Q — Why is the weighting benefit near zero in the Santa Barbara Channel? (open, 7 Nov 2026)
+Non-cumulative latitude bands on the sealed test (ElasticNet cmb125, mainland):
+32.4-34.0 N +5.98%, 34.0-35.0 N **+0.58%**, 35.0-36.0 N +9.23%, 36.0-36.8 N +11.48%.
+Not a north-south gradient, and not explained by canopy amount - the band with the least
+kelp (mean cover 0.00837) gains +5.98% while a mid-range band (0.02570) gains +0.58%.
+
+Untested speculation: the 34-35 N band is the mainland shore of the Santa Barbara
+Channel, opposite the Channel Islands, so a 125 km neighbourhood pulls in many island
+sites that behave differently - close in space, unlike in dynamics. Checkable by
+computing each mainland site's island share of weighted neighbours and correlating with
+its benefit. NOT attempted; the band figures are unbootstrapped (4,500-6,600 rows each)
+and should be read as indicative. Found while running a planned test, so exploratory.
+
+- Why is similarity weighting strongest at 36.0-36.8 N, the northern end of the
+  mainland range? Consistent across all three model families, so not a quirk of one
+  learner. Untested. Note this is also the band where bull kelp is most plausibly
+  present; removing sites above 36.3 N moves the mainland result from +7.15% to
+  +5.91%, so the effect is not an artefact of those sites, but the two facts are
+  worth holding together.
+
+- CLOSED, not supported: that the 34.0-35.0 N mainland band is weak because a 125 km
+  neighbourhood pulls in Santa Barbara Channel island sites. Does not replicate
+  across model families (see D-060).
