@@ -245,3 +245,54 @@ only band for which that is true.
 Binding: the figure's caption opens with the word EXPLORATORY, and this result may not
 be used as a headline claim. Adding intervals to a post-hoc analysis does not make it
 pre-registered. Table: outputs/tables/r35/latitude_band_bootstrap_r35.csv.
+
+
+## D-061 - Two post-hoc analyses before the write-up: importance and site characteristics
+
+Both were run at the user's request after the sealed test was opened. Both are
+EXPLORATORY and captioned as such in figure 7 (importance_and_site_size_r35.png).
+
+(a) GROUPED PERMUTATION IMPORTANCE. Measured out-of-sample: the deployed
+specification was refit on 2002-2019 only and shuffled on the 28,257 sealed-test
+rows (base MAE 0.015498, 20 shuffles, seed 20261108). The deployed model itself
+could not be used because it trains through 2026 and the measurement would have
+been in-sample. Correlated predictors are shuffled as groups with one shared index,
+so within-block structure survives and only the link to the target is broken.
+
+Result: recent history +66.9%, site climatology +52.9%, season +8.1%, location
++2.8%, data quality +0.6%, dormancy +0.4%, site size +0.03%. Individually the
+strongest predictor is site_season_clim at +44.7%, 3.4x lag1 at +13.2%. The model
+is climatology-anchored, not persistence-following, which is the mechanism behind
+the turning-point limitation rather than a separate finding.
+
+BINDING INTERPRETATION: the model already has lat, lon and is_island as predictors
+and permuting all three costs 2.8% of its error, while similarity weighting of the
+TRAINING SET buys 5-7% on the mainland. Weighting does not supply location
+information; it changes which observations are learned from. This is the answer to
+"why not just add latitude and longitude as features".
+
+(b) SKILL VERSUS SITE CHARACTERISTICS. The pre-declared gate (|rho| >= 0.10 against
+rel_mae and p < 0.05/12) was found INVALID on first run: mean cover sits in the
+denominator of rel_mae, so the mean-cover cross-check written into the rule cannot
+detect that confound. Corrected to partial Spearman with mean cover, and separately
+mean cover plus latitude, removed from both variables by rank regression. Raw and
+partial values are both reported in
+outputs/tables/r35/skill_vs_site_characteristics_r35.csv.
+
+Result: ONE finding of four candidates. Habitat size is related to relative error at
+rho -0.191 pooled, -0.193 mainland, -0.194 island (all p <= 0.001) after removing
+cover and latitude, and does not move under any control. Mean SST is null once
+latitude is held fixed (+0.043, p 0.26). Seasonal range has opposite signs on the
+mainland (-0.167) and islands (+0.172) and is not interpretable. Thermal damping
+changes sign with the control set and is not reportable.
+
+LIMITATION, measured not assumed: rho(latitude, mean SST) = -0.944 and
+rho(mean SST, seasonal range) = +0.962. On a north-south coastline these are one
+variable. This design cannot separate "warm sites forecast worse" from "southern
+sites forecast worse", and no thermal claim may be made from it.
+
+Caveat on the surviving finding: a larger reef averages over more Landsat pixels in
+the OBSERVATION as well as the forecast, so part of the relationship is measurement
+smoothing rather than ecology. Median absolute error RISES with reef size
+(0.0163 -> 0.0204 across quartiles) while median relative error FALLS
+(0.758 -> 0.646); any statement must name which metric it uses.
