@@ -296,3 +296,49 @@ the OBSERVATION as well as the forecast, so part of the relationship is measurem
 smoothing rather than ecology. Median absolute error RISES with reef size
 (0.0163 -> 0.0204 across quartiles) while median relative error FALLS
 (0.758 -> 0.646); any statement must name which metric it uses.
+
+
+## D-062 - Placebo kernel: the gain is similarity, not shrinkage
+
+Gap identified in a pre-write-up review: nothing in the project distinguished
+"weighting helps because nearby and thermally similar forests are informative"
+from "down-weighting most of the training data acts like regularisation". A
+sceptic could have attributed the whole result to the second mechanism.
+
+Design. src/run_placebo_arm_r35.py is derived from run_combined_arm_r35.py by
+named substitution, with probe asserts confirming the kernel expression, the
+truncation rule, the bandwidths and the learner call are untouched. One random
+bijection over sites per seed relabels BOTH distance matrices, Dg[ix_(p,p)] and
+Dz[ix_(p,p)], fixed across folds and SHARED between the geographic and thermal
+legs so their real correlation (rho -0.944 between latitude and mean SST) is
+preserved. Five seeds, six folds, ElasticNet cmb125, development window only.
+The sealed test was not touched.
+
+Pre-declared reading, fixed before the run: mechanism SUPPORTED if the largest
+placebo mainland value is below +2.0%; REFUTED if the mean exceeds +3.0%;
+otherwise INCONCLUSIVE.
+
+Result. Real cmb125 mainland +5.12%. Placebo mainland +0.01, -0.24, +0.09,
++0.24, -0.08 across the five seeds: mean +0.00%, sd 0.18. Pooled across all
+sites every placebo seed is slightly NEGATIVE (-0.02 to -0.38%), which is what
+added variance without added information looks like. Verdict: SUPPORTED.
+
+Fairness check. Real keeps a median 23,279 rows with median ESS 239 sites;
+placebo keeps 23,195 rows with ESS 244. Same data volume, same weight
+concentration.
+
+Falsification check, pre-committed because an exactly-zero result is suspicious.
+The placebo is not collapsing to the unweighted fit: it changes 92.7-93.0% of
+predictions, mean |difference| 0.00289 and max 0.12, against the real kernel's
+0.01184. It moves the model a quarter as far as the real kernel and gains
+nothing.
+
+BINDING SCOPE: the mechanism claim is established for ElasticNet cmb125 on the
+mainland in the development window. It was NOT run for the tree families or on
+the sealed test. Extending it to those is inference, and must be labelled as
+such. Table: outputs/tables/r35/placebo_kernel_r35.csv.
+
+Registered prediction LOST: the agent expected the placebo to land at +0.5 to
++1.5% because shrinkage should regularise. It landed at 0.00%. ElasticNet at
+alpha 1e-3 is nearly unregularised and 19 parameters fitted to an effective 244
+sites was never short of data.
