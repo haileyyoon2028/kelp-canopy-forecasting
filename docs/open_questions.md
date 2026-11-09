@@ -55,3 +55,13 @@ and should be read as indicative. Found while running a planned test, so explora
 - CLOSED, not supported: that the 34.0-35.0 N mainland band is weak because a 125 km
   neighbourhood pulls in Santa Barbara Channel island sites. Does not replicate
   across model families (see D-060).
+
+- UNVERIFIED, recorded rather than glossed: the published checksum for
+  knb-lter-sbc.74 revision 35 could not be retrieved programmatically. EDI's
+  PASTA API refuses anonymous readMetadata and listDataEntities ("Public
+  Access ... is not authorized"), and PASTA's own integrity checksums are SHA-1
+  rather than MD5 in any case. What IS established: the download completed and
+  the local file is 2,445,057,209 bytes, matching the published size, with local
+  MD5 70a7cb9e36d475e8673cf8bbee5f671c. Provenance therefore rests on file size
+  and a successful read of 593,427 stations x 171 quarters, not on a checksum
+  match.
