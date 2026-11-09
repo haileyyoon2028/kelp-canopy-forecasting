@@ -1,57 +1,136 @@
-# Quarterly forecasting of giant kelp canopy on the California coast
+# Quarterly forecasting of kelp canopy on the California coast
 
-TODO: replace this line with three sentences — what you are forecasting, over
-what region and period, and what the comparison is.
+Forecasts kelp canopy one quarter ahead for 1,198 coastal sites of 1 km between
+the California-Mexico border (~32.5 N) and Monterey Bay (~36.8 N), from a
+Landsat-derived canopy record and satellite sea-surface temperature. In this
+region the canopy is dominated by giant kelp (*Macrocystis pyrifera*), but the
+satellite classifier has a single kelp class and does not distinguish species.
 
-Forecasts quarterly mean giant kelp (*Macrocystis pyrifera*) canopy area for 1 km
-coastal sites between the Monterey Peninsula (~36.6 N) and the California–Mexico
-border (~32.5 N), from Landsat-derived canopy estimates and environmental drivers.
-The study compares similarity **weighting** of training observations — unweighted,
-geographic, environmental, and combined — across three model families (regularized
-linear, random forest, gradient-boosted trees), against three naive benchmarks.
+The research question is whether a model predicts better when it gives more
+weight to training observations from **geographically nearby or thermally
+similar** forests. Three model families (regularized linear, random forest,
+gradient-boosted trees) are crossed with three similarity definitions
+(geographic, thermal, combined) at four to five bandwidths each, against an
+unweighted control and three naive benchmarks.
 
 ## Status
 
-TODO: update at each stage. Current stage: data acquisition and audit.
+Analysis complete; write-up in progress. The sealed test window was opened once,
+on 2026-11-06. Decisions D-001 to D-062 are logged in `docs/decisions.md`.
+
+## Headline results
+
+Two claims, deliberately kept separate - neither depends on the other.
+
+**The forecasting system works.** On the sealed 2020 Q1 - 2026 Q3 window the
+shipped model reaches a mean absolute error of 0.015015 in canopy fraction
+against 0.033543 for the strongest naive rule (an expanding site-season mean),
+a 55.2% reduction over 27,589 paired site-quarters. Its 90% prediction
+intervals, calibrated by split conformal on 2014-2019 residuals, covered 91.3%
+of sealed-test observations, and between 90.0% and 91.7% in every predicted-
+cover band.
+
+**Similarity weighting helps, most for the least flexible model.** The largest
+effect is a regularized linear model with a combined 125 km geographic and
+1.0 sd thermal kernel, on the mainland: a 7.15% reduction in error, with a 95%
+interval of +5.97 to +8.34 resampling sites and +3.55 to +10.06 resampling
+quarters. The effect is positive under both schemes, but the pre-declared 5%
+threshold is **not** established at 95% confidence, because the quarter-
+resampled interval includes smaller values. The gain shrinks as model
+flexibility rises: +4.90% pooled for the linear model, +2.55% for random
+forest, +0.89% for boosted trees.
+
+**The gain is similarity, not shrinkage.** A placebo kernel - identical shape,
+bandwidth, truncation and effective sample size, but with site identities
+randomly relabelled so weights attach to the wrong geography - gives +0.00%
+(five seeds, sd 0.18) where the real kernel gives +5.12% on the same folds.
+
+**What the model uses.** Shuffling the recent-history predictors costs 66.9% of
+accuracy and the site-climatology predictors 52.9%, while shuffling latitude,
+longitude and island status together costs 2.8%. The model already has
+coordinates and barely uses them; weighting changes which observations it learns
+from, which is worth roughly twice as much.
+
+**Why it is useful.** Ranking sites by predicted decline finds a median
+1,228,554 m2 of lost canopy per quarter from 50 site visits, against 791,915 m2
+for ranking by last quarter's cover - and in growing-season quarters the
+manager heuristics find less than nothing.
+
+## Data
+
+| source | identifier | extent |
+|---|---|---|
+| SBC LTER Landsat kelp biomass | knb-lter-sbc.74 rev. 35, DOI 10.6073/pasta/5b441f39c0876ef901068709df8f3e50 | 593,427 stations x 171 quarters, 1984-03-23 to 2026-09-30 |
+| MUR sea-surface temperature | ERDDAP jplMURSST41mday, 0.01 deg monthly | 2002-06 to 2026-09, 290 of 292 months (2023-06 and 2025-12 missing) |
+
+Raw data is not in this repository; see `data/raw/README.md`. Canopy data is
+CC BY 4.0 from the Environmental Data Initiative.
+
+## Design
+
+- **Sites**: 1,198 of 1 km, 669 mainland and 529 island, 281 km2 of habitat in
+  total, 25 to 1,115 Landsat pixels each (median 175).
+- **Target**: canopy fraction = canopy area / (habitat pixels x 900 m2), one
+  quarter ahead.
+- **Predictors**: 19, complete-case, no imputation.
+- **Windows**: development 2002-2013, calibration 2014-2019, sealed test
+  2020 Q1 - 2026 Q3. Validation uses six expanding folds, 2008-2013.
+- **Metric**: mean absolute error on canopy fraction; a pre-declared 5%
+  relative reduction as the threshold of interest.
 
 ## Repository layout
 
-```
-data/raw/          Raw inputs — NOT in this repository; see data/raw/README.md
-data/interim/      Intermediate products, regenerated by code
-data/processed/    Analysis-ready tables, regenerated by code
-notebooks/         Exploration and reporting notebooks
-src/               Reusable code
-outputs/figures/   Figures
-outputs/tables/    Result tables
-docs/              Governance and documentation (see below)
-```
+    data/raw/          Raw inputs - NOT in this repository
+    data/interim/      Per-block predictions and weight diagnostics
+    data/processed/    Analysis-ready tables, regenerated by code
+    notebooks/         Data preparation, analysis and figures, in cell order
+    src/               Model-fitting scripts and the prediction entry point
+    models/r35/        Deployed model bundle and its metadata
+    outputs/tables/    Result tables behind every number quoted above
+    outputs/figures/   Figures
+    docs/              Decision log, open questions, protocols, environment
 
-## Documentation
+## Reproducing
 
-- `docs/decisions.md` — every design decision with its reason and status. Rows are
-  never deleted; superseded decisions are marked and a replacement appended.
-- `docs/open_questions.md` — unresolved questions.
-- `docs/data_sources.md` — provenance of every input.
-- `docs/environment.yml` — exact software environment.
-- `docs/git_workflow.md` — how this repository is maintained.
+Derived data is regenerated rather than committed, so the order matters.
 
-## Reproducing this analysis
+1. Create the environment from `docs/environment.yml`.
+2. Download the two raw sources listed above into `data/raw/`.
+3. Run `notebooks/project_revision35.ipynb` in cell order through the feature
+   build. This produces every table in `data/processed/r35/`, including
+   `features_r35.csv`, the per-site monthly SST series and the thermal
+   descriptors.
+4. Run the arm scripts one at a time: `run_geographic_arm_r35.py`, then
+   `run_environmental_arm_r35.py`, `run_combined_arm_r35.py`,
+   `run_calibration_years_r35.py`, `run_frozen_test_r35.py` and
+   `run_placebo_arm_r35.py`, each taking family names as arguments
+   (`enet`, `rf`, `hgb`). Each skips blocks that already exist.
+5. Continue the notebook for the analysis, tables and figures.
+6. `python src/predict.py` applies the deployed bundle to the feature table.
 
-1. Install the environment:
-   ```bash
-   conda env create -f docs/environment.yml
-   conda activate kelp
-   ```
-2. Obtain the raw data by following `data/raw/README.md`. An EDI account is
-   required; this is a stated reproducibility limitation of the project.
-3. TODO: list the scripts or notebooks to run, in order.
+Data preparation is a notebook rather than a script pipeline. That is a
+limitation of this repository, stated plainly rather than implied.
 
-## Data citation
+## Known limitations
 
-TODO: paste the verbatim citation and version-specific DOI of the exact EDI
-revision you pinned.
-
-## License
-
-TODO: add a LICENSE file before making this repository public.
+- Landsat sees surface canopy only; subsurface kelp is invisible, and swell,
+  tides and water clarity affect detection.
+- The model lags turning points. It is anchored on site climatology, so it
+  under-predicts sharp recoveries and over-predicts collapses; across the
+  sealed test the correlation between actual quarter-on-quarter change and
+  forecast bias is -0.404.
+- Forecasts require sufficient observation history, so `src/predict.py` returns
+  94,613 forecasts from 204,858 candidate site-quarters.
+- The geographic kernel uses straight-line distance and does not know that land
+  lies between two sites.
+- Hyperparameters were inherited from an earlier tuning round and were not
+  re-tuned on the longer development window. They are identical across the
+  weighted and unweighted arms, so the paired comparison is fair.
+- The deployed bundle is trained through 2026 and therefore has no honest
+  out-of-sample error of its own; the quoted accuracy belongs to the same
+  specification validated by expanding-window refits. Its conformal intervals
+  were calibrated on a model trained on 2002-2013 and are expected to be mildly
+  conservative.
+- Weighting is not demonstrably beneficial at island sites.
+- The published dataset checksum could not be retrieved; see
+  `docs/open_questions.md`.
