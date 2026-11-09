@@ -342,3 +342,56 @@ Registered prediction LOST: the agent expected the placebo to land at +0.5 to
 +1.5% because shrinkage should regularise. It landed at 0.00%. ElasticNet at
 alpha 1e-3 is nearly unregularised and 19 parameters fitted to an effective 244
 sites was never short of data.
+
+
+## D-063 - Forecast horizon stays at one quarter; skill decay measured separately
+
+Question raised before the write-up: is a one-quarter horizon too short to be
+interesting? Three options were weighed. Extending the horizon does not test the
+similarity-weighting hypothesis, so evaluating new horizons on the sealed window
+would have spent the "opened exactly once" property for no gain to the central
+claim. DECIDED: the submission's horizon stays at one quarter, and the question
+is answered by measuring skill decay on the CALIBRATION window only.
+
+Method. No feature rebuild was needed. The existing feature row for quarter q
+uses only data up to q-1, so its forecast origin is q-1; predicting h quarters
+ahead from that origin means attaching the target y at quarter q+h-1. Every
+predictor was therefore already known at the origin by construction and no
+horizon sees future data. The `quarter` predictor is replaced by the TARGET
+quarter-of-year, which is known in advance and leaks nothing; at h=1 the two are
+identical, which is the verification gate (asserted: target_qi == qi, quarter
+unchanged, target identical to the original y). Train on target_year <= 2013,
+evaluate 2014-2019, HistGBM unweighted, no similarity weighting.
+
+The climatology benchmark is valid unchanged at every h <= 4: prior same-season
+observations sit at target-4, target-8, ..., all at or before the origin. The
+benchmark therefore does not degrade with horizon while the model does.
+
+KNOWN CONSERVATIVE BIAS, accepted deliberately: site_season_clim and clim_dev
+remain aligned to the ORIGIN's season rather than the target's, so skill at
+h > 1 is UNDERSTATED. The curve is a lower bound. Realigning the climatology to
+the target season under an origin cutoff is the expensive version and was judged
+worth doing only if the curve showed a cliff. It did not.
+
+Result (MAE model / persistence / climatology, reduction vs climatology):
+  h=1  0.019669 / 0.038898 / 0.035040  +43.9%
+  h=2  0.026360 / 0.053291 / 0.035495  +25.7%
+  h=3  0.027709 / 0.047445 / 0.036757  +24.6%
+  h=4  0.026708 / 0.036235 / 0.036772  +27.4%
+
+The model beats the site-season average at every horizon out to a full year.
+Skill falls almost entirely in the FIRST step away from having last quarter in
+hand, then holds flat. Persistence is WORST at h=2, half a seasonal cycle away,
+and recovers by h=4.
+
+BINDING: these are calibration-window numbers and must always be labelled as
+such. They may never be quoted as sealed-test performance. Evaluation sets
+shrink from 24,399 to 23,348 rows with horizon, so percentages are comparable
+across horizons and raw errors are not; mean cover varies only from 0.0302 to
+0.0314, with the two longer horizons slightly harder rather than easier.
+
+Registered prediction WON: the agent predicted before running that the model
+would beat climatology at every horizon with the margin falling from about 50%
+to the 10-25% range, and that h=4 would beat h=3 because the target season
+realigns with the origin season. Both held (+43.9% to +27.4%; h=4 MAE 0.026708
+below h=3 at 0.027709). Table: outputs/tables/r35/horizon_skill_r35.csv.
