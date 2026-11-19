@@ -39,8 +39,8 @@ def forecast(df: pd.DataFrame, bundle: dict) -> pd.DataFrame:
 
     out = use[[c for c in ID_COLS if c in use.columns]].copy()
     out["forecast"] = pred
-    out["lo90"] = np.clip(pred - half, 0.0, 1.0)
-    out["hi90"] = np.clip(pred + half, 0.0, 1.0)
+    out["lo90"] = np.clip(pred - half.values, 0.0, 1.0)
+    out["hi90"] = np.clip(pred + half.values, 0.0, 1.0)
     out["interval_half_width"] = half.values
     if "n_pixels" in use.columns:
         out["forecast_m2"] = pred * use.n_pixels.values * 900.0
